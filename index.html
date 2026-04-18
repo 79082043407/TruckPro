@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRUCK PRO Oil Selector</title>
+  <style>
+    :root {
+      --bg: #06090e;
+      --panel-soft: rgba(255, 255, 255, 0.04);
+      --line: rgba(102, 170, 255, 0.16);
+      --line-strong: rgba(115, 188, 255, 0.3);
+      --text: #f3f7fd;
+      --muted: #95a5bd;
+      --accent: #197dff;
+      --accent-2: #59c9ff;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+      --radius-xl: 32px;
+      --radius-lg: 20px;
+      --transition: 180ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(25, 125, 255, 0.22), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(89, 201, 255, 0.12), transparent 26%),
+        linear-gradient(180deg, #09111a 0%, #05080d 58%, #030507 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: min(100%, 470px);
+      padding: 14px;
+      border-radius: 38px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.46);
+      backdrop-filter: blur(18px);
+    }
+
+    .app {
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(17, 27, 39, 0.98), rgba(7, 12, 18, 0.98));
+      border: 1px solid rgba(115, 188, 255, 0.14);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+    }
+
+    .hero-logo-wrap {
+      width: 100%;
+      padding: 18px 18px 14px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(16, 30, 46, 0.98), rgba(8, 14, 24, 0.98));
+      border: 1px solid rgba(115, 188, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .hero-logo {
+      display: block;
+      width: 100%;
+      max-height: 112px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 24px rgba(25, 125, 255, 0.24));
+    }
+
+    .content {
+      padding: 20px 16px 24px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d7e7fd;
+    }
+
+    .selector-grid,
+    .vin-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(115, 188, 255, 0.18);
+      background-color: #0d1622;
+      color: #f7fbff;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .field select {
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--accent-2) 50%),
+        linear-gradient(135deg, var(--accent-2) 50%, transparent 50%);
+      background-position:
+        calc(100% - 20px) calc(50% - 4px),
+        calc(100% - 14px) calc(50% - 4px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    .field select:hover,
+    .field select:focus,
+    .field input:hover,
+    .field input:focus {
+      transform: translateY(-1px);
+      border-color: rgba(89, 201, 255, 0.42);
+      box-shadow: 0 0 0 4px rgba(25, 125, 255, 0.12);
+    }
+
+    .field select option {
+      background: #0d1622;
+      color: #f7fbff;
+    }
+
+    .action {
+      margin-top: 16px;
+    }
+
+    .button {
+      width: 100%;
+      border: 0;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0d6dff 0%, #2791ff 48%, #59c9ff 100%);
+      box-shadow:
+        0 18px 34px rgba(17, 116, 255, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      transition: transform var(--transition), filter var(--transition), box-shadow var(--transition);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .button:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .results-wrap,
+    .vin-wrap {
+      margin-top: 24px;
+    }
+
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .results-count {
+      color: #98dfff;
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .results {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: 28px 64px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(115, 188, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 14px 24px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeInUp 420ms ease forwards;
+    }
+
+    .selector-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .card-media {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(11, 20, 32, 0.9), rgba(23, 38, 58, 0.9));
+      border: 1px solid rgba(115, 188, 255, 0.16);
+      display: grid;
+      place-items: center;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .card-subtitle,
+    .card-note {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(25, 125, 255, 0.08);
+      border: 1px solid rgba(89, 201, 255, 0.14);
+      color: #d7e9ff;
+      font-size: 0.8rem;
+    }
+
+    .status {
+      padding: 16px;
+      text-align: center;
+      border-radius: 18px;
+      color: #d3e0f0;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(115, 188, 255, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 320ms ease forwards;
+    }
+
+    .vin-wrap {
+      display: none;
+    }
+
+    .vin-wrap.active {
+      display: block;
+    }
+
+    .selected-summary {
+      margin: 0 0 12px;
+      color: #cfe6ff;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+
+      .app-shell {
+        width: 100%;
+        border-radius: 28px;
+      }
+
+      .content {
+        padding: 18px 14px 20px;
+      }
+
+      .card {
+        grid-template-columns: 28px 56px 1fr;
+      }
+
+      .card-media {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="app">
+      <section class="hero">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="ТракПро.png" alt="TRUCK PRO">
+        </div>
+      </section>
+
+      <section class="content">
+        <h2 class="section-title">Параметры эксплуатации</h2>
+        <form id="selector-form">
+          <div class="selector-grid">
+            <div class="field">
+              <label for="season">Сезон</label>
+              <select id="season" name="season" required>
+                <option value="зима">Зима</option>
+                <option value="лето">Лето</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="climate">Климат</label>
+              <select id="climate" name="climate" required>
+                <option value="жаркий">Жаркий</option>
+                <option value="умеренный" selected>Умеренный</option>
+                <option value="резко-континентальный">Резко-континентальный</option>
+                <option value="арктический">Арктический</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="transport">Тип транспортного средства</label>
+              <select id="transport" name="transport" required>
+                <option value="грузовик" selected>Грузовик</option>
+                <option value="трактор">Трактор</option>
+                <option value="самосвал">Самосвал</option>
+                <option value="экскаватор">Экскаватор</option>
+                <option value="автобус">Автобус</option>
+                <option value="легковой автомобиль">Легковой автомобиль</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="mode">Режим работы</label>
+              <select id="mode" name="mode" required>
+                <option value="карьер/рудник">Карьер / рудник</option>
+                <option value="дороги общего пользования" selected>Дороги общего пользования</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action">
+            <button class="button" type="submit">Подобрать</button>
+          </div>
+        </form>
+
+        <section class="results-wrap">
+          <div class="results-head">
+            <h2 class="section-title" style="margin: 0;">Возможные варианты применения</h2>
+            <div id="results-count" class="results-count">Каталог загружается</div>
+          </div>
+          <div id="results" class="results"></div>
+        </section>
+
+        <section id="vin-wrap" class="vin-wrap">
+          <h2 class="section-title">VIN автомобиля</h2>
+          <p id="selected-summary" class="selected-summary"></p>
+          <div class="vin-grid">
+            <div class="field">
+              <label for="vin">Укажите VIN номер</label>
+              <input id="vin" name="vin" type="text" maxlength="17" placeholder="Например: XTA210990Y1234567">
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const csvFallback = `id;категория;название;вязкость;спецификация;страница
+1;Моторные масла для легкового транспорта;TRUCK PRO OIL SUPER;SAE 5W-30|SAE 5W-40|SAE 10W-30;ACEA A3/B3, A3/B4;3
+2;Моторные масла для легкового транспорта;TRUCK PRO OIL RU;SAE 5W-30|SAE 5W-40;API SN|ACEA C3;4
+3;Моторные масла для легкового транспорта;TRUCK PRO OIL ULTRA;SAE 5W-30;API SN|ACEA A1/B1, A5/B5;5
+4;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CNG;SAE 5W-40;API SN/CF|ACEA A3, B4, A4;6
+5;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 5W-30|SAE 5W-40|SAE 10W-30|SAE 10W-40;API CK-4/CJ-4|ACEA E6/E9;7
+6;Моторные масла для коммерческого транспорта;TRUCK PRO OIL-SN;SAE 5W-30|SAE 5W-40|SAE 10W-30|SAE 10W-40|SAE 15W-40;API CI-4 Plus|ACEA E4/E7;8
+7;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 10W-40;API CI-4|ACEA E6/E9;9
+8;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 5W-30|SAE 5W-40|SAE 10W-40;API CI-4/SL|ACEA E7;10
+9;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 10W-40;API CF-4/SG|ACEA E2;11
+10;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 15W-40;API CF-4/SG|ACEA E2;12
+11;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CARGO;SAE 30|SAE 40|SAE 50;API CF-4|ACEA E2;13
+12;Моторные масла для коммерческого транспорта;TRUCK PRO OIL CNG;SAE 10W-40|SAE 15W-40;API CF-4;14
+13;Гидравлические масла;TRUCK PRO OIL HYDRO;HLP 32|HLP 46|HLP 68|HLP 100;DIN 51524 Part II (HLP)|ASTM D6158 HM;15
+14;Гидравлические масла;TRUCK PRO OIL HYDRO ARCTIC ARCTIC ZF 32;HVLP 32;SAE MS 1004;16
+15;Гидравлические масла;TRUCK PRO OIL HYDRO ARCTIC ARCTIC HVLP 32;HVLP 32;SAE MS 1004;17
+16;Гидравлические масла;TRUCK PRO OIL HYDRO HVLP ZF;HVLP ZF 32|HVLP ZF 46|HVLP ZF 68;SAE MS1004;18
+17;Гидравлические масла;TRUCK PRO OIL HYDRO;HVLP 32|HVLP 46|HVLP 68;SAE MS1004;19
+18;Гидравлические масла;TRUCK PRO OIL HYDRO 10W;10W;DIN 51524 part III – HVLP|ISO 11158 (HV);20
+19;Гидравлические масла;TRUCK PRO OIL HYDRO ZF;HLP 32|HLP 46|HLP 68|HLP 100;ZF hydraulic fluid;21
+20;Масла для судовых двигателей;TRUCK PRO OIL SEA SAE 50;SAE 50;SAE 50 TBN 50|SAE 50 TBN 70;22
+21;Масла для судовых двигателей;TRUCK PRO OIL SEA SAE 30;SAE 30;SAE 30 TBN 7|SAE 30 TBN 15|SAE 30 TBN 30;23
+22;Масла для судовых двигателей;TRUCK PRO OIL SEA SAE 40;SAE 40;SAE 40 TBN 15|SAE 40 TBN 30|SAE 40 TBN 40;24
+23;Трансмиссионные масла;TRUCK PRO OIL TM ATF III;ATF III;Dexron III;25
+24;Трансмиссионные масла;TRUCK PRO OIL TM ATF VI;ATF VI;Dexron VI;26
+25;Трансмиссионные масла;TRUCK PRO OIL TM ATF IID;ATF IID;Dexron IID;27
+26;Тракторные масла;TRUCK PRO OIL TRACTOR S;;ACEA E3|API CG-4|API GL-4;28
+27;Тракторные масла;TRUCK PRO OIL TRACTOR;;UTTO|API GL-4;29
+28;Тракторные масла;TRUCK PRO OIL TRACTOR SAE 10W-30;SAE 10W-30;UTTO|API GL-4;30
+29;Тракторные масла;TRUCK PRO OIL TRACTOR ТО-4;SAE 0W-20|SAE 5W-30;TO-4|API CF/CF-2;31
+30;Тракторные масла;TRUCK PRO OIL TRACTOR ТО-4;SAE 10W|SAE 30W|SAE 50W;TO-4|API CF/CF-2;32
+31;Редукторные масла;TRUCK PRO OIL REDUCT;CLP 68|CLP 100|CLP 150|CLP 220|CLP 320;Industrial gear oil;33
+32;Редукторные масла;TRUCK PRO OIL REDUCT PLUS;CLP 68;Synthetic industrial gear oil;34
+33;Компрессорные масла;TRUCK PRO OIL COMP;VDL 46|VDL 68|VDL 100|VDL 150|VDL 220;Mineral compressor oil;35
+34;Компрессорные масла;TRUCK PRO OIL COMP;VDL 32|VDL 46|VDL 68|VDL 100;Synthetic compressor oil;36
+35;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-5;SAE 80W-90|SAE 85W-90;API GL-5|API GL-5/MT-1;37
+36;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-5;SAE 75W-90|SAE 75W-140;API GL-5;38
+37;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-5;SAE 75W-90|SAE 80W-140|SAE 85W-140;API GL-5;39
+38;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-4;SAE 75W-80|SAE 75W-90;API GL-4;40
+39;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-4;SAE 80W-90;API GL-4;41
+40;Трансмиссионные масла;TRUCK PRO OIL TM FORCE GL-4;SAE 80W-85;API GL-4;42
+41;Масла для газопоршневых установок (ГПУ);TRUCK PRO OIL ENERGY API CNG;SAE 40|SAE 40 LA;API CNG|CES 14615;43
+42;Масла для газопоршневых установок (ГПУ);TRUCK PRO OIL ENERGY SAE 40 API CNG;SAE 40 LA;API CNG|CES 14615;44`;
+
+    const form = document.getElementById("selector-form");
+    const results = document.getElementById("results");
+    const resultsCount = document.getElementById("results-count");
+    const vinWrap = document.getElementById("vin-wrap");
+    const selectedSummary = document.getElementById("selected-summary");
+
+    let catalog = [];
+
+    function parseCsv(text) {
+      return text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(1)
+        .map((line) => {
+          const [id, category, title, viscosity, spec, page] = line.split(";").map((part) => part.trim());
+          return { id, category, title, viscosity, spec, page };
+        });
+    }
+
+    async function loadCatalog() {
+      try {
+        const response = await fetch("fluids.csv", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("CSV unavailable");
+        }
+        catalog = parseCsv(await response.text());
+      } catch (error) {
+        catalog = parseCsv(csvFallback);
+      }
+    }
+
+    function splitList(value) {
+      return String(value || "")
+        .split("|")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function normalize(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function getSeasonalPriority(item, season, climate) {
+      const viscosities = splitList(item.viscosity).map(normalize);
+      const winterHits = ["0w", "5w", "75w", "arctic", "hvlp 32", "atf", "10w"];
+      const summerHits = ["15w-40", "20w", "30", "40", "50", "85w-140", "80w-140", "clp 220", "clp 320", "vdl 150", "vdl 220"];
+
+      const winterScore = viscosities.some((value) => winterHits.some((hit) => value.includes(hit))) ? 1 : 0;
+      const summerScore = viscosities.some((value) => summerHits.some((hit) => value.includes(hit))) ? 1 : 0;
+
+      if (season === "зима") {
+        return winterScore + (climate === "арктический" && item.title.includes("ARCTIC") ? 2 : 0);
+      }
+      return summerScore + (climate === "жаркий" && viscosities.some((value) => value.includes("50") || value.includes("140")) ? 1 : 0);
+    }
+
+    function matchesTransport(item, transport) {
+      const text = `${item.category} ${item.title}`.toLowerCase();
+      const rules = {
+        "грузовик": ["коммерческого транспорта", "cargo", "oil-sn", "tm force", "atf", "hydro", "cng", "energy"],
+        "трактор": ["трактор", "hydro", "tm force", "reduct", "comp"],
+        "самосвал": ["коммерческого транспорта", "cargo", "oil-sn", "tractor то-4", "hydro", "tm force", "reduct"],
+        "экскаватор": ["hydro", "tractor то-4", "tm force", "reduct", "comp"],
+        "автобус": ["коммерческого транспорта", "cargo", "cng", "energy", "atf", "tm force"],
+        "легковой автомобиль": ["легкового транспорта", "tm atf", "tm force gl-4"]
+      };
+
+      return (rules[transport] || []).some((keyword) => text.includes(keyword));
+    }
+
+    function matchesMode(item, mode) {
+      const text = `${item.category} ${item.title}`.toLowerCase();
+      if (mode === "карьер/рудник") {
+        return [
+          "hydro", "tractor", "reduct", "comp", "cargo", "oil-sn", "tm force", "energy"
+        ].some((keyword) => text.includes(keyword));
+      }
+      return [
+        "легкового транспорта", "коммерческого транспорта", "tm atf", "tm force", "cng", "energy", "hydro"
+      ].some((keyword) => text.includes(keyword));
+    }
+
+    function buildApplicationNote(item, selection) {
+      const notes = [];
+
+      if (item.category.includes("Моторные масла")) {
+        notes.push(`Для двигателя: ${selection.transport}`);
+      }
+      if (item.category.includes("Гидравлические")) {
+        notes.push("Для гидросистем и навесного оборудования");
+      }
+      if (item.category.includes("Трансмиссионные") || item.category.includes("Тракторные") || item.category.includes("Редукторные")) {
+        notes.push("Для трансмиссии и силовых узлов");
+      }
+      if (selection.mode === "карьер/рудник") {
+        notes.push("Под тяжёлый режим работы");
+      } else {
+        notes.push("Под эксплуатацию на дорогах общего пользования");
+      }
+      if (selection.season === "зима") {
+        notes.push(`С учётом ${selection.climate} климата`);
+      } else {
+        notes.push(`Для тёплого сезона и ${selection.climate} климата`);
+      }
+
+      return notes.join(" • ");
+    }
+
+    function selectCandidates(selection) {
+      const filtered = catalog
+        .filter((item) => matchesTransport(item, selection.transport))
+        .filter((item) => matchesMode(item, selection.mode))
+        .map((item) => ({
+          ...item,
+          score: getSeasonalPriority(item, selection.season, selection.climate)
+        }))
+        .sort((a, b) => b.score - a.score || a.category.localeCompare(b.category, "ru"));
+
+      return filtered.slice(0, 12);
+    }
+
+    function renderStatus(message) {
+      results.innerHTML = "";
+      const node = document.createElement("div");
+      node.className = "status";
+      node.textContent = message;
+      results.appendChild(node);
+    }
+
+    function updateVinBlock() {
+      const checked = [...document.querySelectorAll(".selector-check:checked")];
+      if (!checked.length) {
+        vinWrap.classList.remove("active");
+        selectedSummary.textContent = "";
+        return;
+      }
+
+      const titles = checked.map((input) => input.dataset.title);
+      vinWrap.classList.add("active");
+      selectedSummary.textContent = `Выбрано: ${titles.join(", ")}. Для уточнения подбора укажите VIN номер автомобиля.`;
+    }
+
+    function renderCards(items, selection) {
+      results.innerHTML = "";
+
+      if (!items.length) {
+        resultsCount.textContent = "0 вариантов";
+        vinWrap.classList.remove("active");
+        renderStatus("Ничего не найдено");
+        return;
+      }
+
+      resultsCount.textContent = `${items.length} ${items.length === 1 ? "вариант" : items.length < 5 ? "варианта" : "вариантов"}`;
+      vinWrap.classList.remove("active");
+
+      items.forEach((item, index) => {
+        const card = document.createElement("label");
+        card.className = "card";
+        card.style.animationDelay = `${index * 60}ms`;
+
+        const viscosities = splitList(item.viscosity).map((value) => `<span class="pill">${value}</span>`).join("");
+        const specs = splitList(item.spec).map((value) => `<span class="pill">${value}</span>`).join("");
+        const note = buildApplicationNote(item, selection);
+
+        card.innerHTML = `
+          <input
+            class="selector-check"
+            type="checkbox"
+            data-title="${item.title.replace(/"/g, "&quot;")}"
+          >
+          <div class="card-media">
+            <img src="Банка.jpg" alt="Канистра масла TruckPro">
+          </div>
+          <div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-subtitle">${item.category}</p>
+            <p class="card-note">${note}</p>
+            <div class="pill-row">
+              ${viscosities}
+              ${specs}
+              <span class="pill">Стр. ${item.page}</span>
+            </div>
+          </div>
+        `;
+
+        results.appendChild(card);
+      });
+
+      document.querySelectorAll(".selector-check").forEach((checkbox) => {
+        checkbox.addEventListener("change", updateVinBlock);
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const selection = {
+        season: form.season.value,
+        climate: form.climate.value,
+        transport: form.transport.value,
+        mode: form.mode.value
+      };
+
+      const candidates = selectCandidates(selection);
+      renderCards(candidates, selection);
+    });
+
+    loadCatalog().then(() => {
+      resultsCount.textContent = `Каталог: ${catalog.length} позиций`;
+      renderStatus("Укажите параметры и нажмите «Подобрать».");
+    });
+  </script>
+</body>
+</html>
